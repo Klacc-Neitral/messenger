@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "События WebSocket мессенджера",
+  "type": "object",
+  "required": ["event", "payload"],
+  "additionalProperties": false,
+  "properties": {
+    "event": { "type": "string" },
+    "payload": { "type": "object" }
+  },
+  "oneOf": [
+    { "properties": { "event": { "const": "auth" }, "payload": { "$ref": "#/$defs/Auth" } } },
+    { "properties": { "event": { "const": "ping" }, "payload": { "$ref": "#/$defs/Heartbeat" } } },
+    { "properties": { "event": { "const": "typing.set" }, "payload": { "$ref": "#/$defs/TypingSet" } } },
+    { "properties": { "event": { "const": "ready" }, "payload": { "$ref": "#/$defs/Ready" } } },
+    { "properties": { "event": { "const": "pong" }, "payload": { "$ref": "#/$defs/Heartbeat" } } },
+    { "properties": { "event": { "const": "message.created" }, "payload": { "$ref": "#/$defs/MessageCreated" } } },
+    { "properties": { "event": { "const": "channel.updated" }, "payload": { "$ref": "#/$defs/ChannelUpdated" } } },
+    { "properties": { "event": { "const": "read.updated" }, "payload": { "$ref": "#/$defs/ReadReceipt" } } },
+    { "properties": { "event": { "const": "typing.updated" }, "payload": { "$ref": "#/$defs/TypingUpdated" } } },
+    { "properties": { "event": { "const": "presence.updated" }, "payload": { "$ref": "#/$defs/PresenceUpdated" } } },
+    { "properties": { "event": { "const": "error" }, "payload": { "$ref": "#/$defs/Error" } } }
+  ],
+  "$defs": {
+    "UUID": { "type": "string", "format": "uuid" },
+    "MessageId": { "type": "string", "pattern": "^[1-9][0-9]*$" },
+    "DateTime": { "type": "string", "format": "date-time" },
+    "Auth": {
+      "type": "object", "additionalProperties": false,
+      "required": ["access_token"],
+      "properties": { "access_token": { "type": "string", "minLength": 1, "maxLength": 8192 } }
+    },
+    "Heartbeat": {
+      "type": "object", "additionalProperties": false,
+      "required": ["nonce"],
+      "properties": { "nonce": { "$ref": "#/$defs/UUID" } }
+    },
+    "TypingSet": {
+      "type": "object", "additionalProperties": false,
+      "required": ["channel_id", "is_typing"],
+      "properties": {
+        "channel_id": { "$ref": "#/$defs/UUID" },
+        "is_typing": { "type": "boolean" }
+      }
+    },
+    "Ready": {
+      "type": "object", "additionalProperties": false,
+      "required": ["user_id", "access_expires_at", "heartbeat_interval_seconds"],
+      "properties": {
+        "user_id": { "$ref": "#/$defs/UUID" },
+        "access_expires_at": { "$ref": "#/$defs/DateTime" },
+        "heartbeat_interval_seconds": { "const": 20 }
+      }
+    },
+    "Message": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "channel_id", "sender_id", "client_message_id", "text", "created_at"],
+      "properties": {
+        "id": { "$ref": "#/$defs/MessageId" },
+        "channel_id": { "$ref": "#/$defs/UUID" },
+        "sender_id": { "$ref": "#/$defs/UUID" },
+        "client_message_id": { "$ref": "#/$defs/UUID" },
+        "text": { "type": "string", "minLength": 1, "maxLength": 4096, "pattern": "\\S" },
+        "created_at": { "$ref": "#/$defs/DateTime" }
+      }
+    },
+    "MessageCreated": {
+      "type": "object", "additionalProperties": false,
+      "required": ["message"],
+      "properties": { "message": { "$ref": "#/$defs/Message" } }
+    },
+    "ChannelUpdated": {
+      "type": "object", "additionalProperties": false,
+      "required": ["channel_id"],
+      "properties": { "channel_id": { "$ref": "#/$defs/UUID" } }
+    },
+    "ReadReceipt": {
+      "type": "object", "additionalProperties": false,
+      "required": ["channel_id", "user_id", "last_read_message_id", "read_at"],
+      "properties": {
+        "channel_id": { "$ref": "#/$defs/UUID" },
+        "user_id": { "$ref": "#/$defs/UUID" },
+        "last_read_message_id": { "anyOf": [{ "$ref": "#/$defs/MessageId" }, { "type": "null" }] },
+        "read_at": { "anyOf": [{ "$ref": "#/$defs/DateTime" }, { "type": "null" }] }
+      }
+    },
+    "TypingUpdated": {
+      "type": "object", "additionalProperties": false,
+      "required": ["channel_id", "user_id", "is_typing", "expires_at"],
+      "properties": {
+        "channel_id": { "$ref": "#/$defs/UUID" },
+        "user_id": { "$ref": "#/$defs/UUID" },
+        "is_typing": { "type": "boolean" },
+        "expires_at": { "anyOf": [{ "$ref": "#/$defs/DateTime" }, { "type": "null" }] }
+      }
+    },
+    "PresenceUpdated": {
+      "type": "object", "additionalProperties": false,
+      "required": ["user_id", "online"],
+      "properties": {
+        "user_id": { "$ref": "#/$defs/UUID" },
+        "online": { "type": "boolean" }
+      }
+    },
+    "Error": {
+      "type": "object", "additionalProperties": false,
+      "required": ["code", "message", "source_event"],
+      "properties": {
+        "code": { "enum": ["AUTH_REQUIRED", "AUTH_INVALID", "INVALID_EVENT", "INVALID_PAYLOAD", "FORBIDDEN", "INTERNAL_ERROR"] },
+        "message": { "type": "string" },
+        "source_event": { "type": ["string", "null"] }
+      }
+    }
+  }
+}

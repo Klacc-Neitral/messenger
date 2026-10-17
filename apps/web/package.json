@@ -1,0 +1,21 @@
+{
+  "name": "@messenger/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0"
+  },
+  "dependencies": {
+    "@messenger/shared": "0.1.0",
+    "@tanstack/react-query": "5.104.3",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "zustand": "5.0.15"
+  },
+  "devDependencies": {
+    "vite": "7.3.7"
+  }
+}

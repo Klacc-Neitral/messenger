@@ -1,0 +1,11 @@
+{
+  "name": "messenger",
+  "private": true,
+  "type": "module",
+  "workspaces": ["packages/shared", "apps/web", "apps/desktop", "apps/mobile"],
+  "scripts": {
+    "dev": "npm run dev --workspace @messenger/web",
+    "build": "npm run build --workspace @messenger/web",
+    "test": "node --test packages/shared/tests/*.test.js"
+  }
+}
