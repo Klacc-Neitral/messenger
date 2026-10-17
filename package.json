@@ -6,6 +6,13 @@
   "scripts": {
     "dev": "npm run dev --workspace @messenger/web",
     "build": "npm run build --workspace @messenger/web",
-    "test": "node --test packages/shared/tests/*.test.js"
+    "test": "node --test packages/shared/tests/*.test.js",
+    "dev:desktop": "npm run build && npm run start --workspace @messenger/desktop",
+    "test:desktop": "npm run build && npm run test --workspace @messenger/desktop",
+    "pack:desktop": "npm run build && npm run pack --workspace @messenger/desktop",
+    "build:desktop": "npm run build && npm run dist --workspace @messenger/desktop",
+    "build:desktop:win": "npm run build && npm run dist:win --workspace @messenger/desktop",
+    "build:desktop:mac": "npm run build && npm run dist:mac --workspace @messenger/desktop",
+    "build:desktop:linux": "npm run build && npm run dist:linux --workspace @messenger/desktop"
   }
 }
