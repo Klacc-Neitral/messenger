@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "Messenger",
+    "slug": "messenger-mobile",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "platforms": ["android", "ios"],
+    "ios": {
+      "bundleIdentifier": "com.messenger.mobile",
+      "supportsTablet": true,
+      "infoPlist": { "NSLocalNetworkUsageDescription": "Подключение к серверу мессенджера в локальной сети." }
+    },
+    "android": { "package": "com.messenger.mobile", "softwareKeyboardLayoutMode": "resize" },
+    "plugins": [["expo-secure-store", { "configureAndroidBackup": true }]]
+  }
+}
