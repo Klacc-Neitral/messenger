@@ -88,6 +88,11 @@ class ReadRequest(Schema):
         return value
 
 
+class AttachmentOut(Schema):
+    name: str
+    size: int
+
+
 class MessageOut(Schema):
     id: str
     channel_id: UUID
@@ -95,6 +100,7 @@ class MessageOut(Schema):
     client_message_id: UUID
     text: str
     created_at: datetime
+    attachment: AttachmentOut | None = None
 
     @field_validator("id", mode="before")
     @classmethod

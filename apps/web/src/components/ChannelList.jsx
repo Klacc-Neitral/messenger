@@ -28,7 +28,7 @@ export default function ChannelList({ channels, loading, error, onRetry, onCreat
         return <button className={`channel-row ${selected === channel.id ? 'selected' : ''}`} key={channel.id} onClick={() => select(channel.id)} aria-pressed={selected === channel.id}>
           <span className="avatar" style={avatarStyle(title)}>{channel.kind === 'group' ? <Icon name="group" /> : title[0].toUpperCase()}{online && <i className="online-dot" />}</span>
           <span className="channel-copy"><span className="channel-title">{title}</span><span className={`channel-preview ${writers.length ? 'typing-text' : ''}`}>
-            {writers.length ? 'Печатает…' : last ? `${last.sender_id === user.id ? 'Вы: ' : channel.kind === 'group' ? `${sender}: ` : ''}${last.text}` : 'Пока нет сообщений'}
+            {writers.length ? 'Печатает…' : last ? `${last.sender_id === user.id ? 'Вы: ' : channel.kind === 'group' ? `${sender}: ` : ''}${last.attachment ? `📎 ${last.attachment.name}` : last.text}` : 'Пока нет сообщений'}
           </span></span>
           <span className="channel-meta">{last && <time dateTime={last.created_at}>{formatTime(last.created_at)}</time>}{channel.unread_count > 0 && <span className="unread-badge" aria-label={`${channel.unread_count} непрочитанных`}>{channel.unread_count}</span>}</span>
         </button>;

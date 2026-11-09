@@ -61,7 +61,16 @@
         "sender_id": { "$ref": "#/$defs/UUID" },
         "client_message_id": { "$ref": "#/$defs/UUID" },
         "text": { "type": "string", "minLength": 1, "maxLength": 4096, "pattern": "\\S" },
-        "created_at": { "$ref": "#/$defs/DateTime" }
+        "created_at": { "$ref": "#/$defs/DateTime" },
+        "attachment": { "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/Attachment" }] }
+      }
+    },
+    "Attachment": {
+      "type": "object", "additionalProperties": false,
+      "required": ["name", "size"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 255 },
+        "size": { "type": "integer", "minimum": 1, "maximum": 10485760 }
       }
     },
     "MessageCreated": {

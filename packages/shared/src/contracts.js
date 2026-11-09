@@ -11,8 +11,10 @@
  * @typedef {{refresh_token: string}} RefreshRequest
  * @typedef {{kind: 'direct'|'group', member_ids: UUID[], title?: string}} CreateChannel
  * @typedef {{client_message_id: UUID, text: string}} SendMessage
+ * @typedef {{client_message_id: UUID, name: string, body: BodyInit}} SendFile
+ * @typedef {{name: string, size: number}} Attachment
  * @typedef {{message_id: MessageId}} ReadRequest
- * @typedef {{id: MessageId, channel_id: UUID, sender_id: UUID, client_message_id: UUID, text: string, created_at: DateTime}} Message
+ * @typedef {{id: MessageId, channel_id: UUID, sender_id: UUID, client_message_id: UUID, text: string, created_at: DateTime, attachment?: Attachment|null}} Message
  * @typedef {{channel_id: UUID, user_id: UUID, last_read_message_id: MessageId|null, read_at: DateTime|null}} ReadReceipt
  * @typedef {{id: UUID, kind: 'direct'|'group', title: string|null, created_by: UUID, created_at: DateTime, members: ChannelMember[], last_message: Message|null, unread_count: number, read_receipts: ReadReceipt[]}} Channel
  * @typedef {{items: Channel[]}} ChannelList

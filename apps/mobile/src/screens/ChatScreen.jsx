@@ -6,6 +6,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { randomUUID } from 'expo-crypto';
 import { compareIds, mergeMessages } from '@messenger/shared';
 import { api } from '../api.js';
+import { sendAttachment } from '../attachmentFiles.js';
 import { queryClient } from '../queryClient.js';
 import { historyKey, loadHistory, receiveMessage } from '../realtime.js';
 import { useStore } from '../store.js';
@@ -42,7 +43,8 @@ export default function ChatScreen({ route, navigation }) {
     onSuccess: (page) => { if (sameUser()) queryClient.setQueryData(historyKey(id), (current) => ({ ...page, items: mergeMessages(page.items, current?.items || []) })); },
   });
   const send = useMutation({
-    mutationFn: (message) => api.sendMessage(id, { text: message.text, client_message_id: message.client_message_id }),
+    mutationFn: (message) => message.file ? sendAttachment(id, message.client_message_id, message.file)
+      : api.sendMessage(id, { text: message.text, client_message_id: message.client_message_id }),
     onMutate: (message) => useStore.getState().addPending(id, { ...message, sending: true, error: null }),
     onSuccess: (message) => { if (sameUser()) receiveMessage(message); },
     onError: (error, message) => { if (sameUser()) useStore.getState().failPending(id, message.client_message_id, error.message); },
@@ -81,6 +83,13 @@ export default function ChatScreen({ route, navigation }) {
     scrollBottom();
     send.mutate({ text, client_message_id: randomUUID(), created_at: new Date().toISOString() });
   }
+  function sendFile(file) {
+    scrollBottom();
+    send.mutate({
+      text: file.name, attachment: { name: file.name, size: file.size }, file,
+      client_message_id: randomUUID(), created_at: new Date().toISOString(),
+    });
+  }
   if (!channel) return channels.error ? <ErrorView error={channels.error} onRetry={channels.refetch} /> : channels.isPending ? <Loading /> : <ErrorView error="Канал недоступен" onRetry={() => navigation.goBack()} />;
   return <SafeAreaView style={styles.screen} edges={['bottom', 'left', 'right']}><KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={Platform.OS === 'ios' ? insets.top + 44 : 0}>
     <ConnectionNotice />
@@ -98,6 +107,6 @@ export default function ChatScreen({ route, navigation }) {
         return <View>{newDay && <View style={styles.day}><Text style={styles.dayText}>{formatDay(message.created_at)}</Text></View>}<MessageBubble message={message} pending={message.pending} channel={channel} userId={user.id} onRetry={(pending) => { if (!blocked && !pending.sending) send.mutate(pending); }} /></View>;
       }}
     />{!atBottom && <Pressable style={styles.jump} accessibilityRole="button" accessibilityLabel="К последнему сообщению" onPress={scrollBottom}><Text style={styles.link}>↓</Text></Pressable>}</View>}
-    <MessageComposer channelId={id} disabled={blocked || !focused} onSend={sendText} />
+    <MessageComposer channelId={id} disabled={blocked || !focused} onSend={sendText} onSendFile={sendFile} />
   </KeyboardAvoidingView></SafeAreaView>;
 }

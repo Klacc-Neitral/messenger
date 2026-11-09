@@ -47,7 +47,12 @@ async function start({ show = true } = {}) {
   protocol.handle('app', createAssetHandler(root, (url) => net.fetch(url)));
   session.defaultSession.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));
   session.defaultSession.setPermissionCheckHandler(() => false);
-  session.defaultSession.on('will-download', (event) => event.preventDefault());
+  session.defaultSession.on('will-download', (event, item, contents) => {
+    // Разрешаем только локальный blob, созданный клиентом после авторизованной загрузки.
+    if (contents?.getURL() !== APP_URL || !item.getURL().startsWith(`blob:${APP_URL}`)) {
+      event.preventDefault();
+    }
+  });
   Menu.setApplicationMenu(process.platform === 'darwin' ? Menu.buildFromTemplate([
     { role: 'appMenu' }, { role: 'editMenu' }, { role: 'viewMenu' }, { role: 'windowMenu' },
   ]) : Menu.buildFromTemplate([{ role: 'editMenu' }, { role: 'viewMenu' }]));

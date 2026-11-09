@@ -1,5 +1,7 @@
 const assert = require('node:assert/strict');
 const { randomUUID } = require('node:crypto');
+const { readFile } = require('node:fs/promises');
+const path = require('node:path');
 const { app } = require('electron');
 const { start } = require('../src/main.cjs');
 
@@ -75,6 +77,7 @@ async function check() {
       await request('/channels/' + input.channelId + '/read', 'PUT', { message_id: sent.id }, input.peerToken);
       await wait(() => frames.find((frame) => frame.event === 'read.updated' && frame.payload.last_read_message_id === sent.id));
       await wait(() => document.querySelector('#root form'));
+      sessionStorage.setItem('messenger.refresh', auth.refresh_token);
       return {
         origin: location.origin, secure: isSecureContext,
         requireType: typeof window.require, processType: typeof window.process,
@@ -97,10 +100,54 @@ async function check() {
   assert.equal(history.items.length, 2);
   assert.equal(history.items[0].id, result.sentId);
   assert.equal(history.items[1].id, result.incomingId);
+  await window.loadURL('app://messenger/');
+  const name = 'Проверка вложения.bin';
+  const expected = [0, 32, 127, 128, 255];
+  const target = path.join(app.getPath('userData'), name);
+  const downloaded = new Promise((resolve, reject) => {
+    const timeout = setTimeout(() => reject(new Error('Electron не начал или не закончил скачивание')), 12_000);
+    window.webContents.session.once('will-download', (event, item) => {
+      if (event.defaultPrevented) { clearTimeout(timeout); reject(new Error('Electron заблокировал скачивание вложения')); return; }
+      item.setSavePath(target);
+      item.once('done', (_event, state) => {
+        clearTimeout(timeout);
+        if (state === 'completed') resolve(item.getFilename());
+        else reject(new Error(`Состояние скачивания: ${state}`));
+      });
+    });
+  });
+  const [, fileName] = await Promise.all([
+    window.webContents.executeJavaScript(`(async () => {
+      const wait = async (selector) => {
+        const end = Date.now() + 7000;
+        while (Date.now() < end) {
+          const node = document.querySelector(selector);
+          if (node) return node;
+          await new Promise((resolve) => setTimeout(resolve, 20));
+        }
+        throw new Error('Не найден элемент: ' + selector);
+      };
+      (await wait('.channel-row')).click();
+      await wait('.attach-button:not([disabled])');
+      const picker = await wait('input[type="file"]');
+      const data = new DataTransfer();
+      data.items.add(new File([new Uint8Array(${JSON.stringify(expected)})], ${JSON.stringify(name)}));
+      picker.files = data.files;
+      picker.dispatchEvent(new Event('change', { bubbles: true }));
+      (await wait('.selected-file .text-button')).click();
+      (await wait('.attachment-card button:not([disabled])')).click();
+    })()`),
+    downloaded,
+  ]);
+  assert.equal(fileName, name);
+  assert.deepEqual([...await readFile(target)], expected);
+  const attached = (await second.messages(channel.id)).items.at(-1);
+  assert.deepEqual(attached.attachment, { name, size: expected.length });
+  assert.deepEqual([...await second.downloadFile(channel.id, attached.id)], expected);
   assert.deepEqual(errors, []);
   await first.logout();
   await second.logout();
-  console.log('Electron: React-сборка, sandbox/preload/CSP, общий аккаунт, REST, WebSocket и прочтение — OK');
+  console.log('Electron: общий аккаунт, REST/WS, изоляция и отправка/скачивание файла из интерфейса — OK');
 }
 
 check().then(() => { clearTimeout(deadline); app.exit(0); }).catch((error) => {

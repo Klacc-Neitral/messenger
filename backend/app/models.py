@@ -1,11 +1,13 @@
+from __future__ import annotations
+
 from datetime import datetime
 from uuid import UUID, uuid4
 
 from sqlalchemy import (
     BigInteger, CheckConstraint, DateTime, ForeignKey, ForeignKeyConstraint,
-    Identity, Index, String, Text, UniqueConstraint, func,
+    Identity, Index, Integer, LargeBinary, String, Text, UniqueConstraint, func,
 )
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
 class Base(DeclarativeBase):
@@ -89,6 +91,26 @@ class Message(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.clock_timestamp()
     )
+    attachment: Mapped[MessageFile | None] = relationship(lazy="joined")
+
+
+class MessageFile(Base):
+    __tablename__ = "message_files"
+    __table_args__ = (
+        CheckConstraint(
+            "size BETWEEN 1 AND 10485760 AND size = octet_length(content)",
+            name="ck_message_files_size",
+        ),
+    )
+
+    message_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("messages.id", ondelete="CASCADE"), primary_key=True
+    )
+    name: Mapped[str] = mapped_column(String(255))
+    size: Mapped[int] = mapped_column(Integer)
+    sha256: Mapped[str] = mapped_column(String(64))
+    # История и последние сообщения загружают только метаданные вложения.
+    content: Mapped[bytes] = mapped_column(LargeBinary, deferred=True, deferred_raiseload=True)
 
 
 class ReadReceipt(Base):

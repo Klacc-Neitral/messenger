@@ -71,12 +71,17 @@ test('Возврат из фона восстанавливает 55 пропу�
     assert.equal(new Set(history.items.map((message) => message.id)).size, 56);
     const live = await peer.sendMessage(channel.id, { client_message_id: randomUUID(), text: 'Снова онлайн' });
     await waitFor(() => queryClient.getQueryData(historyKey(channel.id)).items.at(-1)?.id === live.id);
-    await api.markRead(channel.id, live.id);
+    const bytes = Uint8Array.of(0, 17, 128, 255);
+    const file = await peer.sendFile(channel.id, { client_message_id: randomUUID(), name: 'Мобильное вложение.bin', body: bytes });
+    await waitFor(() => queryClient.getQueryData(historyKey(channel.id)).items.at(-1)?.id === file.id);
+    assert.deepEqual(queryClient.getQueryData(historyKey(channel.id)).items.at(-1).attachment, { name: 'Мобильное вложение.bin', size: bytes.length });
+    assert.deepEqual(await api.downloadFile(channel.id, file.id), bytes);
+    await api.markRead(channel.id, file.id);
     const commonAccount = createApiClient({ baseUrl: api.baseUrl, storage: {
       getRefreshToken: () => null, setRefreshToken: () => {}, clear: () => {},
     } });
     assert.equal((await commonAccount.login(credentials)).user.id, account.user.id);
-    assert.equal((await commonAccount.messages(channel.id)).items.at(-1).id, live.id);
+    assert.equal((await commonAccount.messages(channel.id)).items.at(-1).id, file.id);
     await commonAccount.logout();
   } finally {
     stop?.();

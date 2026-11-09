@@ -38,7 +38,7 @@ export default function ChannelsScreen({ navigation }) {
         return <Pressable style={styles.channel} accessibilityRole="button" accessibilityLabel={`Чат ${title}, непрочитанных ${channel.unread_count}`} onPress={() => navigation.navigate('Chat', { channelId: channel.id })}>
           <Avatar title={title} group={channel.kind === 'group'} online={online} />
           <View style={styles.channelBody}><Text numberOfLines={1} style={styles.channelName}>{title}</Text><Text numberOfLines={1} style={[styles.muted, writers && { color: colors.accent }]}>
-            {writers ? channelStatus(channel, user.id, presence, typing) : channel.last_message ? `${channel.last_message.sender_id === user.id ? 'Вы: ' : ''}${channel.last_message.text}` : 'Пока нет сообщений'}
+            {writers ? channelStatus(channel, user.id, presence, typing) : channel.last_message ? `${channel.last_message.sender_id === user.id ? 'Вы: ' : ''}${channel.last_message.attachment ? `📎 ${channel.last_message.attachment.name}` : channel.last_message.text}` : 'Пока нет сообщений'}
           </Text></View>
           <View style={styles.channelSide}>{channel.last_message && <Text style={styles.time}>{formatTime(channel.last_message.created_at)}</Text>}{channel.unread_count > 0 && <View style={styles.badge}><Text style={styles.badgeText}>{channel.unread_count > 99 ? '99+' : channel.unread_count}</Text></View>}</View>
         </Pressable>;

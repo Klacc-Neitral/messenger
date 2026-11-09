@@ -39,7 +39,7 @@ def create_app(settings: Settings | None = None):
     app.state.hub = hub
     app.add_middleware(
         CORSMiddleware, allow_origins=list(settings.allowed_origins),
-        allow_methods=["GET", "POST", "PUT"], allow_headers=["Authorization", "Content-Type"],
+        allow_methods=["GET", "POST", "PUT"], allow_headers=["Authorization", "Content-Type", "X-File-Name"],
     )
 
     @app.exception_handler(ApiError)

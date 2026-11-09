@@ -34,7 +34,9 @@ export default function ChatView({ channel }) {
     },
   });
   const send = useMutation({
-    mutationFn: (message) => api.sendMessage(id, { text: message.text, client_message_id: message.client_message_id }),
+    mutationFn: (message) => message.file ? api.sendFile(id, {
+      client_message_id: message.client_message_id, name: message.attachment.name, body: message.file,
+    }) : api.sendMessage(id, { text: message.text, client_message_id: message.client_message_id }),
     onMutate: (message) => useStore.getState().addPending(id, { ...message, sending: true, error: null }),
     onSuccess: (message) => { if (sameUser()) receiveMessage(message); },
     onError: (error, message) => { if (sameUser()) useStore.getState().failPending(id, message.client_message_id, error.message); },
@@ -70,6 +72,14 @@ export default function ChatView({ channel }) {
     send.mutate({ text, client_message_id: createId(), created_at: new Date().toISOString() });
   }
 
+  function sendFile(file) {
+    setScrollRequest((value) => value + 1);
+    send.mutate({
+      text: file.name, attachment: { name: file.name, size: file.size }, file,
+      client_message_id: createId(), created_at: new Date().toISOString(),
+    });
+  }
+
   const title = channelTitle(channel, user.id);
   const peers = channel.members.filter((member) => member.id !== user.id);
   const writers = peers.filter((member) => typing[id]?.[member.id] > Date.now());
@@ -93,6 +103,6 @@ export default function ChatView({ channel }) {
       onOlder={() => older.mutateAsync()} onRetry={(message) => { if (!blocked) send.mutate(message); }}
       onBottom={setAtBottom} scrollRequest={scrollRequest}
     />}
-    <MessageComposer channelId={id} disabled={blocked} onSend={sendText} />
+    <MessageComposer channelId={id} disabled={blocked} onSend={sendText} onSendFile={sendFile} />
   </section>;
 }

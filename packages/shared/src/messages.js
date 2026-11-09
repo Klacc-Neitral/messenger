@@ -29,3 +29,16 @@ export function createId() {
   const hex = [...bytes].map((value) => value.toString(16).padStart(2, '0')).join('');
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
+export const MAX_FILE_BYTES = 10 * 1024 * 1024;
+
+export function fileSizeError(size) {
+  if (!Number.isSafeInteger(size) || size <= 0) return 'Файл пуст или недоступен';
+  if (size > MAX_FILE_BYTES) return 'Максимальный размер файла — 10 МиБ';
+  return null;
+}
+
+export function formatFileSize(size) {
+  if (size < 1024) return `${size} Б`;
+  const [value, unit] = size < 1024 ** 2 ? [size / 1024, 'КиБ'] : [size / 1024 ** 2, 'МиБ'];
+  return `${new Intl.NumberFormat('ru', { maximumFractionDigits: 1 }).format(value)} ${unit}`;
+}

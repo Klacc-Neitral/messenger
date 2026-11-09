@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { isMessageRead } from '@messenger/shared';
+import { formatFileSize, isMessageRead } from '@messenger/shared';
+import { saveAttachment } from '../attachmentFiles.js';
 import { formatTime } from '../format.js';
 import { styles } from '../theme.js';
 
@@ -8,10 +10,26 @@ export default function MessageBubble({ message, channel, userId, pending = fals
   const own = pending || message.sender_id === userId;
   const read = !pending && own && isMessageRead(message, channel);
   const author = channel.members.find((member) => member.id === message.sender_id);
+  const file = message.attachment;
+  const [downloading, setDownloading] = useState(false);
+  const [error, setError] = useState(null);
+  async function download() {
+    setDownloading(true);
+    setError(null);
+    try { await saveAttachment(channel.id, message.id, file); }
+    catch (failure) { setError(failure.message); }
+    finally { setDownloading(false); }
+  }
   return <View style={[styles.messageRow, own && styles.ownRow]}>
     <View style={[styles.bubble, own && styles.ownBubble]}>
       {!own && channel.kind === 'group' && <Text style={styles.sender}>{author?.username}</Text>}
-      <Text selectable style={styles.messageText}>{message.text}</Text>
+      {file ? <View style={styles.attachmentCard}>
+        <Text style={styles.messageText}>📎</Text>
+        <View style={styles.fileInfo}><Text style={styles.text} numberOfLines={3}>{file.name}</Text><Text style={styles.time}>{formatFileSize(file.size)}</Text>
+          {!pending && <Pressable accessibilityRole="button" accessibilityLabel={`Скачать ${file.name}`} disabled={downloading} onPress={download}><Text style={styles.link}>{downloading ? 'Загружаем…' : 'Скачать'}</Text></Pressable>}
+          {error && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
+        </View>
+      </View> : <Text selectable style={styles.messageText}>{message.text}</Text>}
       <View style={styles.messageMeta}><Text style={styles.time}>{formatTime(message.created_at)}</Text>
         {own && <Text style={styles.read} accessibilityLabel={pending ? 'Отправляется' : read ? 'Прочитано' : 'Отправлено'}>{pending ? '◷' : read ? '✓✓' : '✓'}</Text>}
       </View>

@@ -33,23 +33,31 @@ export function createApiClient({ baseUrl, storage, onUser = () => {}, onUnautho
     await storage.clear();
   }
 
-  async function raw(path, { method = 'GET', body, signal, token } = {}) {
+  async function raw(path, { method = 'GET', body, signal, token, file, binary = false, transport = fetchImpl } = {}) {
     let response;
     try {
-      response = await fetchImpl(url + path, {
+      response = await transport(url + path, {
         method, signal,
         headers: {
           ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+          ...(file ? { 'Content-Type': 'application/octet-stream', 'X-File-Name': encodeURIComponent(file.name) } : {}),
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
-        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+        ...(file ? { body: file.body } : body === undefined ? {} : { body: JSON.stringify(body) }),
       });
     } catch (error) {
       if (error.name === 'AbortError') throw error;
       throw new ApiError(0, 'NETWORK_ERROR', 'Нет соединения с сервером. Попробуйте ещё раз.');
     }
     let data;
-    try { data = await response.json(); }
+    try {
+      if (binary && response.ok) {
+        const mediaType = response.headers.get('content-type')?.split(';', 1)[0].trim().toLowerCase();
+        if (mediaType !== 'application/octet-stream') throw new Error();
+        return new Uint8Array(await response.arrayBuffer());
+      }
+      data = await response.json();
+    }
     catch (error) {
       if (error.name === 'AbortError') throw error;
       throw new ApiError(response.status || 502, 'INVALID_RESPONSE', 'Сервер вернул некорректный ответ');
@@ -172,6 +180,17 @@ export function createApiClient({ baseUrl, storage, onUser = () => {}, onUnautho
     },
     /** @param {string} id @param {import('./contracts.js').SendMessage} body @returns {Promise<import('./contracts.js').Message>} */
     sendMessage: (id, body) => request(`/channels/${id}/messages`, { method: 'POST', body }),
+    /**
+     * @param {string} id
+     * @param {import('./contracts.js').SendFile} file
+     * @param {typeof fetch} [transport]
+     * @returns {Promise<import('./contracts.js').Message>}
+     */
+    sendFile: (id, file, transport) => request(`/channels/${id}/messages/file?client_message_id=${encodeURIComponent(file.client_message_id)}`, {
+      method: 'POST', file, transport,
+    }),
+    /** @param {string} id @param {string} messageId @param {typeof fetch} [transport] @returns {Promise<Uint8Array>} */
+    downloadFile: (id, messageId, transport) => request(`/channels/${id}/messages/${messageId}/file`, { binary: true, transport }),
     /** @returns {Promise<import('./contracts.js').ReadReceipt>} */
     markRead: (id, messageId) => request(`/channels/${id}/read`, { method: 'PUT', body: { message_id: messageId } }),
   };
