@@ -5,12 +5,13 @@ const { tmpdir } = require('node:os');
 
 // ELECTRON_RUN_AS_NODE иногда наследуется из среды редактора; для теста нужен Chromium.
 async function run() {
+  const entry = process.argv[2] ? path.resolve(process.argv[2]) : path.join(__dirname, '../tests/smoke.cjs');
   const directory = await mkdtemp(path.join(tmpdir(), 'messenger-electron-'));
   try {
     const env = { ...process.env, MESSENGER_SMOKE_USER_DATA: directory };
     delete env.ELECTRON_RUN_AS_NODE;
     const code = await new Promise((resolve, reject) => {
-      const child = spawn(require('electron'), [path.join(__dirname, '../tests/smoke.cjs')], {
+      const child = spawn(require('electron'), [entry], {
         env, stdio: 'inherit', windowsHide: true,
       });
       child.on('error', reject);

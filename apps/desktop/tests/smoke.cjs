@@ -24,7 +24,7 @@ async function check() {
   const account = await first.register(credentials);
   const peer = await second.register({ username: `peer_${suffix}`, password: randomUUID() });
   const channel = await first.createChannel({ kind: 'direct', member_ids: [peer.user.id] });
-  const window = await start({ show: false });
+  const window = await start({ show: false, webRoot: process.env.MESSENGER_TEST_WEB_DIST });
   const preferences = window.webContents.getLastWebPreferences();
   assert.equal(preferences.contextIsolation, true);
   assert.equal(preferences.sandbox, true);

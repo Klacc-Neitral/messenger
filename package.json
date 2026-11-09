@@ -8,6 +8,8 @@
     "dev": "npm run dev --workspace @messenger/web",
     "build": "npm run build --workspace @messenger/web",
     "test": "node --test packages/shared/tests/*.test.js",
+    "test:all": "node scripts/test-all.js",
+    "test:web": "npm run build && node apps/desktop/scripts/smoke.cjs apps/web/tests/browser.cjs",
     "dev:desktop": "npm run build && npm run start --workspace @messenger/desktop",
     "test:desktop": "npm run build && npm run test --workspace @messenger/desktop",
     "pack:desktop": "npm run build && npm run pack --workspace @messenger/desktop",

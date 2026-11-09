@@ -38,11 +38,11 @@ function createWindow({ show = true } = {}) {
   return window;
 }
 
-async function start({ show = true } = {}) {
+async function start({ show = true, webRoot } = {}) {
   await app.whenReady();
-  const root = app.isPackaged
+  const root = webRoot ?? (app.isPackaged
     ? path.join(process.resourcesPath, 'web')
-    : path.resolve(__dirname, '../../web/dist');
+    : path.resolve(__dirname, '../../web/dist'));
   await access(path.join(root, 'index.html'));
   protocol.handle('app', createAssetHandler(root, (url) => net.fetch(url)));
   session.defaultSession.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));

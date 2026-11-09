@@ -73,6 +73,33 @@ test('Слияние сохраняет точность BIGINT, а группа
   assert.equal(isMessageRead(second, channel), false);
 });
 
+test('При 401 загрузка файла повторяется с теми же байтами, именем и ключом', async () => {
+  const bytes = Uint8Array.of(0, 32, 255);
+  const name = 'Файл + №1.bin';
+  const sent = [];
+  const client = createApiClient({ baseUrl: 'http://test', storage: memory(), fetchImpl: async (url) => {
+    if (url.endsWith('/auth/login')) return json(auth);
+    if (url.endsWith('/auth/refresh')) return json({ access_token: 'new' });
+    throw new Error('Для файла нужен выделенный транспорт');
+  } });
+  const transport = async (url, options) => {
+    sent.push([url, options.headers.Authorization]);
+    assert.equal(decodeURIComponent(options.headers['X-File-Name']), name);
+    assert.deepEqual(options.body, bytes);
+    return sent.length === 1 ? json({ error: { code: 'INVALID_TOKEN' } }, 401) : json({ id: '7', attachment: { name, size: 3 } }, 201);
+  };
+  await client.login({ username: 'alice', password: 'password' });
+  const result = await client.sendFile('channel', { client_message_id: 'same-key', name, body: bytes }, transport);
+  assert.deepEqual(result.attachment, { name, size: 3 });
+  assert.deepEqual(sent, [
+    ['http://test/channels/channel/messages/file?client_message_id=same-key', 'Bearer old'],
+    ['http://test/channels/channel/messages/file?client_message_id=same-key', 'Bearer new'],
+  ]);
+  await assert.rejects(client.downloadFile('channel', '7', async () => new Response('<html>Proxy</html>', {
+    headers: { 'Content-Type': 'text/html' },
+  })), (error) => error.code === 'INVALID_RESPONSE');
+});
+
 test('После WS 4401 access обновляется, а новое соединение сначала отправляет auth', async () => {
   const sockets = [];
   const statuses = [];

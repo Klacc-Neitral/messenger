@@ -82,6 +82,9 @@ test('Возврат из фона восстанавливает 55 пропу�
     const updated = await peer.updateProfile({ display_name: 'Собеседник', bio: 'Описание для общего чата' });
     await waitFor(() => queryClient.getQueryState(profileKey)?.isInvalidated);
     assert.deepEqual(await api.profile(other.user.id), updated);
+    const ownProfile = { display_name: 'Имя на телефоне', bio: 'Профиль с мобильного клиента' };
+    assert.deepEqual(await api.updateProfile(ownProfile), { ...account.user, ...ownProfile });
+    assert.deepEqual(await peer.profile(account.user.id), { ...account.user, ...ownProfile });
     const commonAccount = createApiClient({ baseUrl: api.baseUrl, storage: {
       getRefreshToken: () => null, setRefreshToken: () => {}, clear: () => {},
     } });

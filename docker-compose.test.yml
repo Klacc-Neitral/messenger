@@ -1,0 +1,36 @@
+name: messenger-tests
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: messenger
+      POSTGRES_PASSWORD: messenger-test
+      POSTGRES_DB: messenger_test
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U messenger -d messenger_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      DATABASE_URL: postgresql+asyncpg://messenger:messenger-test@postgres:5432/messenger_test
+      TEST_DATABASE_URL: postgresql+asyncpg://messenger:messenger-test@postgres:5432/messenger_test
+      JWT_SECRET: messenger-test-only-signing-secret-32-bytes
+      ALLOWED_ORIGINS: ${MESSENGER_TEST_WEB_ORIGIN:-http://127.0.0.1:5173},http://localhost:5173,app://messenger
+    ports:
+      - "127.0.0.1::8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/openapi.json', timeout=3).close()"]
+      interval: 2s
+      timeout: 5s
+      retries: 20
