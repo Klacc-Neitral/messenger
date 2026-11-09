@@ -3,11 +3,13 @@
  * @typedef {string} UUID
  * @typedef {string} MessageId
  * @typedef {string} DateTime
- * @typedef {{id: UUID, username: string}} UserPublic
+ * @typedef {{id: UUID, username: string, display_name?: string|null}} UserPublic
+ * @typedef {UserPublic & {bio: string}} UserProfile
+ * @typedef {{display_name: string|null, bio: string}} UpdateProfile
  * @typedef {UserPublic & {online: boolean}} ChannelMember
  * @typedef {{username: string, password: string}} Credentials
  * @typedef {{access_token: string, token_type: 'bearer', expires_in: number}} RefreshResponse
- * @typedef {RefreshResponse & {user: UserPublic, refresh_token: string, refresh_expires_in: number}} AuthResponse
+ * @typedef {RefreshResponse & {user: UserProfile, refresh_token: string, refresh_expires_in: number}} AuthResponse
  * @typedef {{refresh_token: string}} RefreshRequest
  * @typedef {{kind: 'direct'|'group', member_ids: UUID[], title?: string}} CreateChannel
  * @typedef {{client_message_id: UUID, text: string}} SendMessage
@@ -28,9 +30,10 @@
  * @typedef {{channel_id: UUID}} WsChannelUpdated
  * @typedef {{channel_id: UUID, user_id: UUID, is_typing: boolean, expires_at: DateTime|null}} WsTypingUpdated
  * @typedef {{user_id: UUID, online: boolean}} WsPresenceUpdated
+ * @typedef {{user_id: UUID}} WsProfileUpdated
  * @typedef {{code: 'AUTH_REQUIRED'|'AUTH_INVALID'|'INVALID_EVENT'|'INVALID_PAYLOAD'|'FORBIDDEN'|'INTERNAL_ERROR', message: string, source_event: string|null}} WsError
  * @typedef {{event: 'auth', payload: WsAuth}|{event: 'ping', payload: WsHeartbeat}|{event: 'typing.set', payload: WsTypingSet}} WsClientEvent
- * @typedef {{event: 'ready', payload: WsReady}|{event: 'pong', payload: WsHeartbeat}|{event: 'message.created', payload: WsMessageCreated}|{event: 'channel.updated', payload: WsChannelUpdated}|{event: 'read.updated', payload: ReadReceipt}|{event: 'typing.updated', payload: WsTypingUpdated}|{event: 'presence.updated', payload: WsPresenceUpdated}|{event: 'error', payload: WsError}} WsServerEvent
+ * @typedef {{event: 'ready', payload: WsReady}|{event: 'pong', payload: WsHeartbeat}|{event: 'message.created', payload: WsMessageCreated}|{event: 'channel.updated', payload: WsChannelUpdated}|{event: 'read.updated', payload: ReadReceipt}|{event: 'typing.updated', payload: WsTypingUpdated}|{event: 'presence.updated', payload: WsPresenceUpdated}|{event: 'profile.updated', payload: WsProfileUpdated}|{event: 'error', payload: WsError}} WsServerEvent
  * @typedef {'disconnected'|'connecting'|'connected'|'reconnecting'} ConnectionStatus
  * @typedef {{getRefreshToken: () => (string|null|Promise<string|null>), setRefreshToken: (token: string) => (void|Promise<void>), clear: () => (void|Promise<void>)}} TokenStorage
  */

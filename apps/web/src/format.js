@@ -1,5 +1,7 @@
+import { profileName } from '@messenger/shared';
+
 export function channelTitle(channel, userId) {
-  return channel.kind === 'group' ? channel.title : channel.members.find((member) => member.id !== userId)?.username || 'Личный чат';
+  return channel.kind === 'group' ? channel.title : profileName(channel.members.find((member) => member.id !== userId)) || 'Личный чат';
 }
 
 export function formatTime(value) {

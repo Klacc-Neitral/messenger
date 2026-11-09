@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { formatFileSize, isMessageRead } from '@messenger/shared';
+import { formatFileSize, isMessageRead, profileName } from '@messenger/shared';
 import { saveAttachment } from '../attachmentFiles.js';
 import { formatTime } from '../format.js';
 import { styles } from '../theme.js';
 
-/** @param {{message: import('@messenger/shared/contracts').Message, channel: import('@messenger/shared/contracts').Channel, userId: string, pending?: boolean, onRetry?: Function}} props */
-export default function MessageBubble({ message, channel, userId, pending = false, onRetry }) {
+/** @param {{message: import('@messenger/shared/contracts').Message, channel: import('@messenger/shared/contracts').Channel, userId: string, pending?: boolean, onRetry?: Function, onProfile: (userId: string) => void}} props */
+export default function MessageBubble({ message, channel, userId, pending = false, onRetry, onProfile }) {
   const own = pending || message.sender_id === userId;
   const read = !pending && own && isMessageRead(message, channel);
   const author = channel.members.find((member) => member.id === message.sender_id);
@@ -22,7 +22,7 @@ export default function MessageBubble({ message, channel, userId, pending = fals
   }
   return <View style={[styles.messageRow, own && styles.ownRow]}>
     <View style={[styles.bubble, own && styles.ownBubble]}>
-      {!own && channel.kind === 'group' && <Text style={styles.sender}>{author?.username}</Text>}
+      {!own && channel.kind === 'group' && author && <Pressable accessibilityRole="button" accessibilityLabel={`Профиль: ${profileName(author)}`} onPress={() => onProfile(author.id)}><Text style={styles.sender}>{profileName(author)}</Text></Pressable>}
       {file ? <View style={styles.attachmentCard}>
         <Text style={styles.messageText}>📎</Text>
         <View style={styles.fileInfo}><Text style={styles.text} numberOfLines={3}>{file.name}</Text><Text style={styles.time}>{formatFileSize(file.size)}</Text>

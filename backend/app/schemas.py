@@ -1,8 +1,9 @@
 from datetime import datetime
 from typing import Annotated, Literal
+from unicodedata import category
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, field_validator, model_validator
 
 
 class Schema(BaseModel):
@@ -22,6 +23,29 @@ class Credentials(Schema):
 class UserPublic(Schema):
     id: UUID
     username: str
+    display_name: str | None = None
+
+
+class UserProfile(UserPublic):
+    bio: str
+
+
+class UpdateProfile(Schema):
+    display_name: str | None = Field(max_length=64)
+    bio: str = Field(max_length=280)
+
+    @field_validator("display_name", "bio", mode="before")
+    @classmethod
+    def normalize_profile_text(cls, value, info: ValidationInfo):
+        if not isinstance(value, str):
+            return value
+        is_bio = info.field_name == "bio"
+        if is_bio:
+            value = value.replace("\r\n", "\n").replace("\r", "\n")
+        value = value.strip()
+        if any(category(char) in {"Cc", "Cs"} and not (is_bio and char == "\n") for char in value):
+            raise ValueError("Уберите управляющие символы из профиля")
+        return value if is_bio else value or None
 
 
 class ChannelMemberOut(UserPublic):
@@ -39,7 +63,7 @@ class RefreshResponse(Schema):
 
 
 class AuthResponse(RefreshResponse):
-    user: UserPublic
+    user: UserProfile
     refresh_token: str
     refresh_expires_in: int = 2_592_000
 

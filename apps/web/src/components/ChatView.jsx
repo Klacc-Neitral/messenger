@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { compareIds, createId, mergeMessages } from '@messenger/shared';
+import { compareIds, createId, mergeMessages, profileName } from '@messenger/shared';
 import { api } from '../api.js';
 import { queryClient } from '../queryClient.js';
 import { historyKey, loadHistory, receiveMessage } from '../realtime.js';
@@ -10,7 +10,7 @@ import Icon from './Icon.jsx';
 import MessageComposer from './MessageComposer.jsx';
 import MessageList from './MessageList.jsx';
 
-export default function ChatView({ channel }) {
+export default function ChatView({ channel, onProfile }) {
   const user = useStore((state) => state.user);
   const connection = useStore((state) => state.connection);
   const syncing = useStore((state) => state.syncing);
@@ -82,9 +82,10 @@ export default function ChatView({ channel }) {
 
   const title = channelTitle(channel, user.id);
   const peers = channel.members.filter((member) => member.id !== user.id);
+  const peer = channel.kind === 'direct' ? peers[0] : null;
   const writers = peers.filter((member) => typing[id]?.[member.id] > Date.now());
   const online = peers.filter((member) => presence[member.id] ?? member.online);
-  const status = writers.length ? `${writers.map((member) => member.username).join(', ')} ${writers.length === 1 ? 'печатает' : 'печатают'}…`
+  const status = writers.length ? `${writers.map(profileName).join(', ')} ${writers.length === 1 ? 'печатает' : 'печатают'}…`
     : channel.kind === 'group' ? `${channel.members.length} участников · ${online.length + 1} онлайн`
       : online.length ? 'в сети' : 'не в сети';
   const pending = Object.values(pendingByChannel[id] || {});
@@ -92,8 +93,8 @@ export default function ChatView({ channel }) {
   return <section className="chat-panel" aria-label={`Переписка: ${title}`}>
     <header className="chat-header">
       <button className="icon-button mobile-back" aria-label="Назад к чатам" onClick={() => useStore.getState().selectChannel(null)}><Icon name="back" /></button>
-      <span className="avatar small" style={avatarStyle(title)}>{channel.kind === 'group' ? <Icon name="group" size={20} /> : title[0].toUpperCase()}</span>
-      <div className="chat-heading"><h2>{title}</h2><span className={writers.length || online.length ? 'status-online' : ''}>{connection === 'connected' ? status : 'Соединение прервано…'}</span></div>
+      <span className="avatar small" style={avatarStyle(peer?.username || title)}>{channel.kind === 'group' ? <Icon name="group" size={20} /> : [...title][0]?.toUpperCase()}</span>
+      <div className="chat-heading"><h2>{peer ? <button type="button" className="chat-profile-link" aria-label={`Профиль: ${title}`} onClick={() => onProfile(peer.id)}>{title}</button> : title}</h2><span className={writers.length || online.length ? 'status-online' : ''}>{connection === 'connected' ? status : 'Соединение прервано…'}</span></div>
       <span className="chat-kind">{channel.kind === 'group' ? 'Группа' : 'Личный чат'}</span>
     </header>
     {read.error && <div className="notice-bar" role="alert">Не удалось обновить прочтение.<button onClick={() => { lastRead.current = null; read.reset(); }}>Повторить</button></div>}
@@ -101,6 +102,7 @@ export default function ChatView({ channel }) {
       messages={history.data.items} pending={pending} channel={channel} userId={user.id}
       hasMore={history.data.has_more} loadingOlder={older.isPending} olderError={older.error}
       onOlder={() => older.mutateAsync()} onRetry={(message) => { if (!blocked) send.mutate(message); }}
+      onProfile={onProfile}
       onBottom={setAtBottom} scrollRequest={scrollRequest}
     />}
     <MessageComposer channelId={id} disabled={blocked} onSend={sendText} onSendFile={sendFile} />

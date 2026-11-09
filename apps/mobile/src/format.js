@@ -1,5 +1,7 @@
+import { profileName } from '@messenger/shared';
+
 export function channelTitle(channel, userId) {
-  return channel.kind === 'group' ? channel.title : channel.members.find((member) => member.id !== userId)?.username || 'Личный чат';
+  return channel.kind === 'group' ? channel.title : profileName(channel.members.find((member) => member.id !== userId)) || 'Личный чат';
 }
 
 export function formatTime(value) {
@@ -29,7 +31,7 @@ export function channelStatus(channel, userId, presence, typing) {
   const peers = channel.members.filter((member) => member.id !== userId);
   const writers = peers.filter((member) => typing[channel.id]?.[member.id] > Date.now());
   const online = peers.filter((member) => presence[member.id] ?? member.online);
-  if (writers.length) return `${writers.map((member) => member.username).join(', ')} ${writers.length === 1 ? 'печатает' : 'печатают'}…`;
+  if (writers.length) return `${writers.map(profileName).join(', ')} ${writers.length === 1 ? 'печатает' : 'печатают'}…`;
   return channel.kind === 'group' ? `${channel.members.length} участников · ${online.length + 1} онлайн`
     : online.length ? 'в сети' : 'не в сети';
 }

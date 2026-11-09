@@ -134,7 +134,7 @@ export function createApiClient({ baseUrl, storage, onUser = () => {}, onUnautho
     return result;
   }
 
-  /** @returns {Promise<import('./contracts.js').UserPublic|null>} */
+  /** @returns {Promise<import('./contracts.js').UserProfile|null>} */
   function restore() {
     if (restoreJob) return restoreJob;
     const expected = epoch;
@@ -161,8 +161,12 @@ export function createApiClient({ baseUrl, storage, onUser = () => {}, onUnautho
     login: (body) => authenticate('/auth/login', body),
     /** @param {import('./contracts.js').Credentials} body @returns {Promise<import('./contracts.js').AuthResponse>} */
     register: (body) => authenticate('/auth/register', body),
-    /** @returns {Promise<import('./contracts.js').UserPublic>} */
+    /** @returns {Promise<import('./contracts.js').UserProfile>} */
     me: () => request('/users/me'),
+    /** @param {string} id @param {AbortSignal} [signal] @returns {Promise<import('./contracts.js').UserProfile>} */
+    profile: (id, signal) => request(`/users/${encodeURIComponent(id)}`, { signal }),
+    /** @param {import('./contracts.js').UpdateProfile} body @returns {Promise<import('./contracts.js').UserProfile>} */
+    updateProfile: (body) => request('/users/me', { method: 'PUT', body }),
     /** @returns {Promise<import('./contracts.js').UserPublic>} */
     userByUsername: (username) => request(`/users/by-username/${encodeURIComponent(username)}`),
     /** @returns {Promise<import('./contracts.js').ChannelList>} */

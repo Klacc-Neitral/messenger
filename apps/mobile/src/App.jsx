@@ -13,6 +13,7 @@ import { Button, ErrorView, Loading } from './components/Ui.jsx';
 import AuthScreen from './screens/AuthScreen.jsx';
 import ChannelsScreen from './screens/ChannelsScreen.jsx';
 import ChatScreen from './screens/ChatScreen.jsx';
+import ProfileScreen from './screens/ProfileScreen.jsx';
 
 const Stack = createNativeStackNavigator();
 const theme = { ...DarkTheme, colors: { ...DarkTheme.colors, primary: colors.accent, background: colors.background, card: colors.panel, text: colors.text, border: colors.border } };
@@ -33,6 +34,7 @@ function Session() {
     <Stack.Navigator screenOptions={{ headerStyle: { backgroundColor: colors.panel }, headerTintColor: colors.text, contentStyle: { backgroundColor: colors.background } }}>
       <Stack.Screen name="Channels" component={ChannelsScreen} options={{ headerShown: false }} />
       <Stack.Screen name="Chat" component={ChatScreen} options={{ title: 'Переписка', headerBackTitle: 'Чаты' }} />
+      <Stack.Screen name="Profile" component={ProfileScreen} options={{ title: 'Профиль' }} />
     </Stack.Navigator>
   </NavigationContainer>;
 }

@@ -51,6 +51,10 @@ export async function loadHistory(id, signal) {
 function applyEvent({ event, payload }) {
   if (event === 'message.created') receiveMessage(payload.message);
   else if (event === 'channel.updated') refreshChannels();
+  else if (event === 'profile.updated') {
+    void queryClient.invalidateQueries({ queryKey: ['profile', payload.user_id] });
+    refreshChannels();
+  }
   else if (event === 'presence.updated') useStore.getState().setPresence(payload.user_id, payload.online);
   else if (event === 'typing.updated') useStore.getState().setTyping(payload);
   else if (event === 'read.updated') {
@@ -112,6 +116,7 @@ async function synchronize(version) {
     const queued = events;
     events = [];
     queued.forEach(applyEvent);
+    void queryClient.invalidateQueries({ queryKey: ['profile'] });
     useStore.setState({ syncing: false, syncError: null });
     refreshChannels();
   } catch (error) {

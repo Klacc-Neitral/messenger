@@ -8,7 +8,7 @@ from sqlalchemy.exc import IntegrityError
 
 from app.dependencies import ApiError, Session
 from app.models import User
-from app.schemas import AuthResponse, Credentials, RefreshRequest, RefreshResponse, UserPublic
+from app.schemas import AuthResponse, Credentials, RefreshRequest, RefreshResponse, UserProfile
 from app.security import create_token, decode_token, dummy_hash, hash_password, verify_password
 
 
@@ -17,7 +17,7 @@ router = APIRouter(prefix="/auth", tags=["Авторизация"])
 
 def auth_response(user, settings):
     return AuthResponse(
-        user=UserPublic.model_validate(user),
+        user=UserProfile.model_validate(user),
         access_token=create_token(user.id, "access", settings),
         refresh_token=create_token(user.id, "refresh", settings),
         expires_in=settings.access_seconds, refresh_expires_in=settings.refresh_seconds,

@@ -19,11 +19,16 @@
     { "properties": { "event": { "const": "read.updated" }, "payload": { "$ref": "#/$defs/ReadReceipt" } } },
     { "properties": { "event": { "const": "typing.updated" }, "payload": { "$ref": "#/$defs/TypingUpdated" } } },
     { "properties": { "event": { "const": "presence.updated" }, "payload": { "$ref": "#/$defs/PresenceUpdated" } } },
+    { "properties": { "event": { "const": "profile.updated" }, "payload": { "$ref": "#/$defs/ProfileUpdated" } } },
     { "properties": { "event": { "const": "error" }, "payload": { "$ref": "#/$defs/Error" } } }
   ],
   "$defs": {
     "UUID": { "type": "string", "format": "uuid" },
     "MessageId": { "type": "string", "pattern": "^[1-9][0-9]*$" },
+    "ProfileUpdated": {
+      "type": "object", "additionalProperties": false, "required": ["user_id"],
+      "properties": { "user_id": { "$ref": "#/$defs/UUID" } }
+    },
     "DateTime": { "type": "string", "format": "date-time" },
     "Auth": {
       "type": "object", "additionalProperties": false,

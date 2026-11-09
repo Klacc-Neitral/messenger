@@ -34,7 +34,7 @@ async def render_channels(session, channels, viewer_id, hub):
     )
     for channel_id, member in rows:
         members[channel_id].append(ChannelMemberOut(
-            id=member.id, username=member.username, online=hub.is_online(member.id)
+            id=member.id, username=member.username, display_name=member.display_name, online=hub.is_online(member.id)
         ))
     receipts = defaultdict(list)
     for receipt in await session.scalars(select(ReadReceipt).where(ReadReceipt.channel_id.in_(ids))):

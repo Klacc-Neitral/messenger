@@ -77,6 +77,11 @@ test('Возврат из фона восстанавливает 55 пропу�
     assert.deepEqual(queryClient.getQueryData(historyKey(channel.id)).items.at(-1).attachment, { name: 'Мобильное вложение.bin', size: bytes.length });
     assert.deepEqual(await api.downloadFile(channel.id, file.id), bytes);
     await api.markRead(channel.id, file.id);
+    const profileKey = ['profile', other.user.id];
+    queryClient.setQueryData(profileKey, await api.profile(other.user.id));
+    const updated = await peer.updateProfile({ display_name: 'Собеседник', bio: 'Описание для общего чата' });
+    await waitFor(() => queryClient.getQueryState(profileKey)?.isInvalidated);
+    assert.deepEqual(await api.profile(other.user.id), updated);
     const commonAccount = createApiClient({ baseUrl: api.baseUrl, storage: {
       getRefreshToken: () => null, setRefreshToken: () => {}, clear: () => {},
     } });

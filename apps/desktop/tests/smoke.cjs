@@ -144,10 +144,42 @@ async function check() {
   const attached = (await second.messages(channel.id)).items.at(-1);
   assert.deepEqual(attached.attachment, { name, size: expected.length });
   assert.deepEqual([...await second.downloadFile(channel.id, attached.id)], expected);
+  const remote = await second.updateProfile({ display_name: 'Собеседник в Electron', bio: 'Описание собеседника' });
+  const own = { display_name: 'Мой профиль в Electron', bio: 'Профиль сохранён через интерфейс' };
+  await window.webContents.executeJavaScript(`(async () => {
+    const remote = ${JSON.stringify(remote)};
+    const own = ${JSON.stringify(own)};
+    const wait = async (selector, text) => {
+      const end = Date.now() + 7000;
+      while (Date.now() < end) {
+        const node = document.querySelector(selector);
+        if (node && (text === undefined || node.textContent === text)) return node;
+        await new Promise((resolve) => setTimeout(resolve, 20));
+      }
+      throw new Error('Не найден элемент профиля: ' + selector);
+    };
+    const close = '[aria-label="Закрыть профиль"]';
+    (await wait('.chat-profile-link', remote.display_name)).click();
+    await wait('.profile-bio', remote.bio);
+    if (document.querySelector('.profile-details .primary-button')) throw new Error('Чужой профиль нельзя редактировать');
+    (await wait(close)).click();
+    (await wait('[aria-label="Мой профиль"]')).click();
+    (await wait('.profile-details .primary-button', 'Редактировать профиль')).click();
+    for (const [key, value] of Object.entries(own)) {
+      const field = await wait('[name="' + key + '"]');
+      Object.getOwnPropertyDescriptor(Object.getPrototypeOf(field), 'value').set.call(field, value);
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    (await wait('.profile-details .primary-button:not([disabled])', 'Сохранить')).click();
+    await wait('.profile-summary strong', own.display_name);
+    await wait('.profile-bio', own.bio);
+    (await wait(close)).click();
+  })()`);
+  assert.deepEqual(await second.profile(account.user.id), { ...account.user, ...own });
   assert.deepEqual(errors, []);
   await first.logout();
   await second.logout();
-  console.log('Electron: общий аккаунт, REST/WS, изоляция и отправка/скачивание файла из интерфейса — OK');
+  console.log('Electron: авторизация, REST/WS, вложения и просмотр/редактирование профиля из интерфейса — OK');
 }
 
 check().then(() => { clearTimeout(deadline); app.exit(0); }).catch((error) => {

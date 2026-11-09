@@ -1,13 +1,13 @@
 import { useState } from 'react';
-import { formatFileSize, isMessageRead } from '@messenger/shared';
+import { formatFileSize, isMessageRead, profileName } from '@messenger/shared';
 import { api } from '../api.js';
 import { formatTime } from '../format.js';
 import Icon from './Icon.jsx';
 
-export default function MessageBubble({ message, channel, userId, pending = false, onRetry }) {
+export default function MessageBubble({ message, channel, userId, pending = false, onRetry, onProfile }) {
   const own = pending || message.sender_id === userId;
   const read = !pending && own && isMessageRead(message, channel);
-  const sender = channel.members.find((member) => member.id === message.sender_id)?.username;
+  const sender = channel.members.find((member) => member.id === message.sender_id);
   const [downloading, setDownloading] = useState(false);
   const [error, setError] = useState(null);
   const file = message.attachment;
@@ -31,7 +31,7 @@ export default function MessageBubble({ message, channel, userId, pending = fals
   }
 
   return <article className={`message-bubble ${own ? 'own' : 'incoming'} ${pending ? 'pending' : ''}`} data-message-id={message.id || message.client_message_id}>
-    {!own && channel.kind === 'group' && <span className="message-sender">{sender}</span>}
+    {!own && channel.kind === 'group' && sender && <button type="button" className="message-sender profile-link" aria-label={`Профиль: ${profileName(sender)}`} onClick={() => onProfile(sender.id)}>{profileName(sender)}</button>}
     {file ? <>
       <div className="attachment-card"><Icon name="attach" size={20} />
         <span className="attachment-label"><strong>{file.name}</strong><small>{formatFileSize(file.size)}</small></span>

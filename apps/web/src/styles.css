@@ -47,7 +47,10 @@ label { display: grid; gap: 8px; font-size: 13px; color: #b7c6d3; margin-bottom:
 .brand { display: flex; align-items: center; gap: 12px; }
 .brand-mark { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: #368dc5; }
 .brand h1 { font-size: 17px; font-weight: 600; letter-spacing: -.3px; }
-.brand div > span { color: #849caf; font-size: 11px; display: block; margin-top: 3px; }
+.profile-trigger { color: #9ec2db; font-size: 11px; display: block; margin-top: 3px; padding: 0; background: transparent; text-align: left; overflow-wrap: anywhere; }
+.profile-trigger:hover, .chat-profile-link:hover, .profile-link:hover { text-decoration: underline; }
+.chat-profile-link { color: inherit; font: inherit; background: transparent; padding: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+.profile-link { background: transparent; padding: 0; text-align: left; overflow-wrap: anywhere; }
 .sidebar-section { padding: 13px 20px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #ffffff05; }
 .sidebar-section > span { color: #8a9eaf; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 1.6px; }
 .new-chat { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); background: transparent; padding: 4px; font-size: 12px; }
@@ -141,6 +144,14 @@ label { display: grid; gap: 8px; font-size: 13px; color: #b7c6d3; margin-bottom:
 .dialog-heading { display: flex; align-items: center; justify-content: space-between; }
 .dialog-heading h2 { font-size: 21px; font-weight: 600; }
 .create-dialog .full-width { justify-content: center; }
+.profile-dialog { max-height: calc(100dvh - 30px); overflow: auto; }
+.profile-summary { display: flex; gap: 14px; align-items: center; margin: 18px 0; }
+.profile-summary > div { display: grid; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+.profile-summary strong { font-size: 19px; }
+.profile-summary > div > span, .profile-details h3 { color: #9eb7cb; font-size: 13px; }
+.profile-details { display: grid; gap: 10px; }
+.profile-details label { display: grid; gap: 6px; }
+.profile-bio { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
 @media (min-width: 1500px) { .sidebar { width: 380px; } }
 @media (max-width: 850px) { .auth-page { gap: 30px; padding: 40px 28px; grid-template-columns: 1fr 380px; } .auth-card { padding: 29px; } .sidebar { width: 300px; min-width: 260px; } .message-content { padding: 15px 22px 20px; } .composer-wrap { padding: 0 22px 13px; } }
 @media (max-width: 650px) {

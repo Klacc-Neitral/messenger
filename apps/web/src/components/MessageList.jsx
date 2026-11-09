@@ -2,7 +2,7 @@ import { Fragment, useLayoutEffect, useRef, useState } from 'react';
 import { dayKey, formatDay } from '../format.js';
 import MessageBubble from './MessageBubble.jsx';
 
-export default function MessageList({ messages, pending, channel, userId, hasMore, loadingOlder, olderError, onOlder, onRetry, onBottom, scrollRequest }) {
+export default function MessageList({ messages, pending, channel, userId, hasMore, loadingOlder, olderError, onOlder, onRetry, onProfile, onBottom, scrollRequest }) {
   const scroller = useRef(null);
   const pin = useRef(true);
   const initialized = useRef(false);
@@ -54,7 +54,7 @@ export default function MessageList({ messages, pending, channel, userId, hasMor
           const day = dayKey(message.created_at);
           const separator = day !== previousDay;
           previousDay = day;
-          return <Fragment key={message.id}>{separator && <div className="day-separator"><span>{formatDay(message.created_at)}</span></div>}<MessageBubble message={message} channel={channel} userId={userId} /></Fragment>;
+          return <Fragment key={message.id}>{separator && <div className="day-separator"><span>{formatDay(message.created_at)}</span></div>}<MessageBubble message={message} channel={channel} userId={userId} onProfile={onProfile} /></Fragment>;
         })}
         {pending.map((message) => <MessageBubble key={message.client_message_id} message={message} channel={channel} userId={userId} pending onRetry={onRetry} />)}
       </div>

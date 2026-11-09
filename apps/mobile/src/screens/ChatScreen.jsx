@@ -63,7 +63,13 @@ export default function ChatScreen({ route, navigation }) {
   }, [blocked, focused, atBottom, latest, receipt, channel?.id, read.isPending, read.isError]);
   const title = channel ? channelTitle(channel, user.id) : 'Переписка';
   const status = channel && connection === 'connected' ? channelStatus(channel, user.id, presence, typing) : 'Подключаемся…';
-  useLayoutEffect(() => { navigation.setOptions({ headerTitle: () => <View><Text numberOfLines={1} style={styles.channelName}>{title}</Text><Text numberOfLines={1} style={styles.time}>{status}</Text></View> }); }, [navigation, title, status]);
+  const peerId = channel?.kind === 'direct' ? channel.members.find((member) => member.id !== user.id)?.id : null;
+  useLayoutEffect(() => {
+    navigation.setOptions({ headerTitle: () => {
+      const heading = <><Text numberOfLines={1} style={styles.channelName}>{title}</Text><Text numberOfLines={1} style={styles.time}>{status}</Text></>;
+      return peerId ? <Pressable accessibilityRole="button" accessibilityLabel={`Профиль: ${title}`} onPress={() => navigation.push('Profile', { userId: peerId })}>{heading}</Pressable> : <View>{heading}</View>;
+    } });
+  }, [navigation, title, status, peerId]);
 
   const rows = useMemo(() => {
     const messages = history.data?.items || [];
@@ -104,7 +110,7 @@ export default function ChatScreen({ route, navigation }) {
       renderItem={({ item: message, index }) => {
         const previous = rows[index + 1];
         const newDay = !previous || dayKey(previous.created_at) !== dayKey(message.created_at);
-        return <View>{newDay && <View style={styles.day}><Text style={styles.dayText}>{formatDay(message.created_at)}</Text></View>}<MessageBubble message={message} pending={message.pending} channel={channel} userId={user.id} onRetry={(pending) => { if (!blocked && !pending.sending) send.mutate(pending); }} /></View>;
+        return <View>{newDay && <View style={styles.day}><Text style={styles.dayText}>{formatDay(message.created_at)}</Text></View>}<MessageBubble message={message} pending={message.pending} channel={channel} userId={user.id} onProfile={(memberId) => navigation.push('Profile', { userId: memberId })} onRetry={(pending) => { if (!blocked && !pending.sending) send.mutate(pending); }} /></View>;
       }}
     />{!atBottom && <Pressable style={styles.jump} accessibilityRole="button" accessibilityLabel="К последнему сообщению" onPress={scrollBottom}><Text style={styles.link}>↓</Text></Pressable>}</View>}
     <MessageComposer channelId={id} disabled={blocked || !focused} onSend={sendText} onSendFile={sendFile} />
